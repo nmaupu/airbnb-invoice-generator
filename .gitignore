@@ -27,3 +27,6 @@ go.work.sum
 airbnb-invoice-generator*
 hello.pdf
 output.pdf
+output/
+airbnb-*.csv
+config.yaml

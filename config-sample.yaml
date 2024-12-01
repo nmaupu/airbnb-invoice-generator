@@ -1,0 +1,16 @@
+---
+title: Title
+invoicePrefix: INVOICE-PREFIX-
+
+from:
+  name: From Name
+  address: From address
+  postCode: 88888
+  city: FromCity
+  phone: +33 6 12 34 56 78
+  email: from.name@example.com
+
+footer:
+  companyType: Entreprise Individuelle (EI)
+  companySiret: 12345678900012
+  companyNAFCode: 1234A
