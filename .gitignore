@@ -30,3 +30,4 @@ output.pdf
 output/
 airbnb-*.csv
 config.yaml
+*.pdf
