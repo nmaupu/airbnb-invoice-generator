@@ -11,9 +11,11 @@ const (
 	FlagGenerateInvoiceNum        = "num"
 	FlagGenerateTotalNightsPrice  = "total"
 	FlagGenerateCleaningFee       = "cleaning"
-	FlagGenerateNbNights          = "nights"
 	FlagGenerateIncludeServiceFee = "include-service"
 	FlagGenerateGuest             = "guest"
 	FlagGenerateReference         = "ref"
 	FlagGenerateOutputDir         = "output-dir"
+	FlagGenerateOccupancyTaxes    = "occupancy-taxes"
+	FlagGenerateDateBegin         = "date-begin"
+	FlagGenerateDateEnd           = "date-end"
 )

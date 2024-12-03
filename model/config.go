@@ -10,8 +10,9 @@ type Config struct {
 	Title         string    `mapstructure:"title"`
 	InvoicePrefix string    `mapstructure:"invoicePrefix"`
 
-	From   From   `mapstructure:"from"`
-	Footer Footer `mapstructure:"footer"`
+	From    From    `mapstructure:"from"`
+	Listing Listing `mapstructure:"listing"`
+	Footer  Footer  `mapstructure:"footer"`
 }
 
 type From struct {
@@ -21,6 +22,12 @@ type From struct {
 	City     string `mapstructure:"city"`
 	Phone    string `mapstructure:"phone"`
 	Email    string `mapstructure:"email"`
+}
+
+type Listing struct {
+	Address  string `mapstructure:"address"`
+	PostCode string `mapstructure:"postCode"`
+	City     string `mapstructure:"city"`
 }
 
 type Footer struct {
