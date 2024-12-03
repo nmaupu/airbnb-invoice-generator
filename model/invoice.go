@@ -7,20 +7,30 @@ import (
 )
 
 type Invoice struct {
-	Date      time.Time
-	Number    int
-	Guest     string
-	Reference string
-	Currency  string
+	Date           time.Time
+	Number         int
+	Guest          string
+	Reference      string
+	Currency       string
+	OccupancyTaxes float64
+	DateBegin      time.Time
+	DateEnd        time.Time
 
-	Entries []InvoiceEntry
+	Entries InvoiceEntries
 }
 
 type InvoiceEntry struct {
-	Name      string
+	// Name is the detail corresponding to this entry
+	Name string
+	// UnitPrice is the price with taxes included
 	UnitPrice float64
-	Quantity  int
+	// Quantity is the number of UnitPrice
+	Quantity int
+	// VAT is the taxes rate
+	VAT float64
 }
+
+type InvoiceEntries []InvoiceEntry
 
 func NewAirbnbInvoice(
 	invoiceNum int,
@@ -28,20 +38,23 @@ func NewAirbnbInvoice(
 	guest string,
 	ref string,
 	currency string,
-	nbNights int,
 	pricePerNight float64,
 	cleaningFee float64,
+	occupancyTaxes float64,
+	dateBegin time.Time,
+	dateEnd time.Time,
 	serviceFee float64,
 	includeServiceFee bool,
 ) Invoice {
+	stayDuration := dateEnd.Sub(dateBegin)
 	entries := []InvoiceEntry{}
 	entries = append(entries, InvoiceEntry{
-		Name:      "Hébergement",
+		Name:      fmt.Sprintf("Hébergement du %s au %s", dateBegin.Format("02/01/2006"), dateEnd.Format("02/01/2006")),
 		UnitPrice: pricePerNight,
-		Quantity:  nbNights,
+		Quantity:  int(stayDuration.Hours() / 24),
 	})
 	entries = append(entries, InvoiceEntry{
-		Name:      "Ménage",
+		Name:      "Frais de ménage",
 		UnitPrice: cleaningFee,
 		Quantity:  1,
 	})
@@ -50,16 +63,18 @@ func NewAirbnbInvoice(
 			Name:      "Frais Airbnb (3%)",
 			UnitPrice: serviceFee * -1,
 			Quantity:  1,
+			VAT:       20,
 		})
 	}
 
 	return Invoice{
-		Number:    invoiceNum,
-		Date:      date,
-		Guest:     guest,
-		Reference: ref,
-		Currency:  currency,
-		Entries:   entries,
+		Number:         invoiceNum,
+		Date:           date,
+		Guest:          guest,
+		Reference:      ref,
+		Currency:       currency,
+		OccupancyTaxes: occupancyTaxes,
+		Entries:        entries,
 	}
 }
 
@@ -78,4 +93,13 @@ func (i Invoice) GetDateAsString() string {
 func (i Invoice) GeneratePDF(config Config, outputDir string) error {
 	filename := fmt.Sprintf("%s-%s.pdf", i.Date.Format("2006-01-02"), i.Reference)
 	return outputPDF(path.Join(outputDir, filename), config, i)
+}
+
+func (entries InvoiceEntries) SumAllTaxesIncluded() float64 {
+	sum := float64(0)
+	for _, e := range entries {
+		sum += float64(e.Quantity) * e.UnitPrice
+
+	}
+	return sum
 }

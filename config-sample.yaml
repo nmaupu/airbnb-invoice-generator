@@ -10,6 +10,11 @@ from:
   phone: +33 6 12 34 56 78
   email: from.name@example.com
 
+listing:
+  address: Listing address
+  postCode: 99999
+  city: ListingCity
+
 footer:
   companyType: Entreprise Individuelle (EI)
   companySiret: 12345678900012
