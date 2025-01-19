@@ -3,9 +3,10 @@ package cli
 const (
 	FlagConfig = "config"
 
-	FlagCsvFile            = "file"
-	FlagCsvFirstNumInvoice = "first"
-	FlagCsvOutputDirectory = "output-dir"
+	FlagCsvFile               = "file"
+	FlagCsvFirstNumInvoice    = "first"
+	FlagCsvOutputDirectory    = "output-dir"
+	FlagCsvIncludeServiceFees = "include-service-fees"
 
 	FlagGenerateDate              = "date"
 	FlagGenerateInvoiceNum        = "num"
@@ -18,4 +19,5 @@ const (
 	FlagGenerateOccupancyTaxes    = "occupancy-taxes"
 	FlagGenerateDateBegin         = "date-begin"
 	FlagGenerateDateEnd           = "date-end"
+	FlagGenerateCohostFee         = "cohost-fee"
 )
