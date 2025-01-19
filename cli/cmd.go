@@ -15,9 +15,10 @@ import (
 var (
 	cfgFile string
 
-	csvFile            string
-	csvInvoiceFirstNum int
-	csvOutputDirectory string
+	csvFile               string
+	csvInvoiceFirstNum    int
+	csvOutputDirectory    string
+	csvIncludeServiceFees bool
 
 	generateDate              string
 	generateInvoiceNum        int
@@ -30,6 +31,7 @@ var (
 	generateOccupancyTaxes    float64
 	generateDateBegin         string
 	generateDateEnd           string
+	generateCohostFee         float64
 
 	rootCmd = &cobra.Command{
 		Use:   "airbnb-invoice-generator",
@@ -64,8 +66,21 @@ var (
 
 			invoiceNum := csvInvoiceFirstNum
 			invoices := []model.Invoice{}
+
+			// Loading co-host entries
+			cohostPayouts := map[string]float64{}
+			for _, entry := range entries {
+				if entry.Type == "Versement du co-hôte" || entry.Type == "Co-host payout" {
+					cohostPayouts[entry.ConfirmationCode] = entry.Amount
+				}
+			}
+
 			for _, entry := range entries {
 				if entry.Type == "Reservation" || entry.Type == "Réservation" {
+					cohostPayout, ok := cohostPayouts[entry.ConfirmationCode]
+					if !ok {
+						cohostPayout = 0
+					}
 					stayDuration := entry.EndDate.Sub(entry.StartDate.Time)
 					nbNights := int(stayDuration.Hours() / 24)
 					nightPrice := (entry.Amount + entry.ServiceFee - entry.CleaningFee) / float64(nbNights)
@@ -81,7 +96,8 @@ var (
 						entry.StartDate.Time,
 						entry.EndDate.Time,
 						entry.ServiceFee,
-						true))
+						cohostPayout,
+						csvIncludeServiceFees))
 					invoiceNum++
 				}
 			}
@@ -143,6 +159,7 @@ var (
 				dateBegin,
 				dateEnd,
 				serviceFee,
+				generateCohostFee,
 				generateIncludeServiceFee)
 
 			return invoice.GeneratePDF(*config, ".")
@@ -185,6 +202,9 @@ func init() {
 
 		csvCmd.Flags().StringVarP(&csvOutputDirectory, FlagCsvOutputDirectory, "o", "output", "Output directory to use to generate invoices")
 		viper.BindPFlag(FlagCsvOutputDirectory, csvCmd.Flags().Lookup(FlagCsvOutputDirectory))
+
+		csvCmd.Flags().BoolVarP(&csvIncludeServiceFees, FlagCsvIncludeServiceFees, "s", true, "Whether or not to include service fees in the invoices (platform and co-host fees)")
+		viper.BindPFlag(FlagCsvIncludeServiceFees, csvCmd.Flags().Lookup(FlagCsvIncludeServiceFees))
 	}
 
 	{ // generate cmd
@@ -217,6 +237,9 @@ func init() {
 
 		generateCmd.Flags().StringVar(&generateDateEnd, FlagGenerateDateEnd, "", "Last day of the stay")
 		viper.BindPFlag(FlagGenerateDateEnd, csvCmd.Flags().Lookup(FlagGenerateDateEnd))
+
+		generateCmd.Flags().Float64VarP(&generateCohostFee, FlagGenerateCohostFee, "f", 0, "Co-host fee")
+		viper.BindPFlag(FlagGenerateCohostFee, csvCmd.Flags().Lookup(FlagGenerateCohostFee))
 	}
 
 	rootCmd.AddCommand(csvCmd)

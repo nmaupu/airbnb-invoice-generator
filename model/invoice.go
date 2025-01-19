@@ -32,6 +32,7 @@ type InvoiceEntry struct {
 
 type InvoiceEntries []InvoiceEntry
 
+// NewAirbnbInvoice creates a new invoice with or without service fees (platform fees + cohost fees)
 func NewAirbnbInvoice(
 	invoiceNum int,
 	date time.Time,
@@ -44,6 +45,7 @@ func NewAirbnbInvoice(
 	dateBegin time.Time,
 	dateEnd time.Time,
 	serviceFee float64,
+	cohostFee float64,
 	includeServiceFee bool,
 ) Invoice {
 	stayDuration := dateEnd.Sub(dateBegin)
@@ -53,12 +55,21 @@ func NewAirbnbInvoice(
 		UnitPrice: pricePerNight,
 		Quantity:  int(stayDuration.Hours() / 24),
 	})
-	entries = append(entries, InvoiceEntry{
-		Name:      "Frais de ménage",
-		UnitPrice: cleaningFee,
-		Quantity:  1,
-	})
+	if cleaningFee != 0 {
+		entries = append(entries, InvoiceEntry{
+			Name:      "Frais de ménage",
+			UnitPrice: cleaningFee,
+			Quantity:  1,
+		})
+	}
 	if includeServiceFee {
+		if cohostFee != 0 {
+			entries = append(entries, InvoiceEntry{
+				Name:      "Frais de co-hôte",
+				UnitPrice: cohostFee,
+				Quantity:  1,
+			})
+		}
 		entries = append(entries, InvoiceEntry{
 			Name:      "Frais Airbnb (3%)",
 			UnitPrice: serviceFee * -1,
