@@ -129,9 +129,11 @@ func outputPDF(filename string, cfg Config, invoice Invoice) error {
 	pdf.SetTextColor(colorContent.Get())
 	pdf.CellFormatTransparent(fromToBoxWidth, 3, tr(invoice.Guest), fpdf.BorderNone, fpdf.LnBelow, fpdf.AlignLeft)
 
-	pdf.Ln(1)
-	pdf.SetX(112)
-	pdf.CellFormatTransparent(fromToBoxWidth, 3, tr(fmt.Sprintf("%s: %s", langReference, invoice.Reference)), fpdf.BorderNone, fpdf.LnBelow, fpdf.AlignLeft)
+	if invoice.Reference != "" {
+		pdf.Ln(1)
+		pdf.SetX(112)
+		pdf.CellFormatTransparent(fromToBoxWidth, 3, tr(fmt.Sprintf("%s: %s", langReference, invoice.Reference)), fpdf.BorderNone, fpdf.LnBelow, fpdf.AlignLeft)
+	}
 
 	pdf.SetY(fromToY + fromToBoxHeight)
 	pdf.Ln(10)
@@ -183,8 +185,8 @@ func outputPDF(filename string, cfg Config, invoice Invoice) error {
 	nbEntries := len(invoice.Entries)
 	fillerEntries := make([]InvoiceEntry, tablesMaxNbLines-nbEntries)
 	for _, e := range append(invoice.Entries, fillerEntries...) {
-		for i := 0; i < len(headers); i++ {
-			txt := ""
+		for i := range len(headers) {
+			txt = ""
 			b := fpdf.BorderLeft
 			ln := fpdf.LnRight
 			align := fpdf.AlignRight
@@ -225,7 +227,7 @@ func outputPDF(filename string, cfg Config, invoice Invoice) error {
 	pdf.SetFont(font, "I", 8)
 	pdf.CellFormatTransparent(190, 3, tr("TVA non applicable, article 293B du CGI"), fpdf.BorderNone, fpdf.LnBelow, fpdf.AlignRight)
 	if invoice.OccupancyTaxes > 0 {
-		txt = fmt.Sprintf("Taxes de séjour facturées et reversées aux collectivités locales par la plate-forme pour un montant de %0.2f %s", invoice.OccupancyTaxes, currencySymbol)
+		txt = fmt.Sprintf("Taxes de séjour facturées et reversées aux collectivités locales pour un montant de %0.2f %s", invoice.OccupancyTaxes, currencySymbol)
 		pdf.CellFormatTransparent(190, 3, tr(txt), fpdf.BorderNone, fpdf.LnBelow, fpdf.AlignRight)
 	}
 
