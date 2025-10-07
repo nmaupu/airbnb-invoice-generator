@@ -5,8 +5,5 @@ import (
 )
 
 func main() {
-	// if err := generator.OutputFile("output.pdf"); err != nil {
-	// 	panic(err)
-	// }
 	cli.Execute()
 }

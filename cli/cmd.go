@@ -20,18 +20,20 @@ var (
 	csvOutputDirectory    string
 	csvIncludeServiceFees bool
 
-	generateDate              string
-	generateInvoiceNum        int
-	generateTotalNightsPrice  float64
-	generateCleaningFee       float64
-	generateIncludeServiceFee bool
-	generateGuest             string
-	generateRef               string
-	generateOutputDir         string
-	generateOccupancyTaxes    float64
-	generateDateBegin         string
-	generateDateEnd           string
-	generateCohostFee         float64
+	generateDate                  string
+	generateInvoiceNum            int
+	generateInvoiceNumSuffix      string
+	generateTotalNightsPrice      float64
+	generateCleaningFee           float64
+	generateIncludeServiceFee     bool
+	generateGuest                 string
+	generateRef                   string
+	generateOutputDir             string
+	generateOccupancyTaxes        float64
+	generateDateBegin             string
+	generateDateEnd               string
+	generateCohostFee             float64
+	generateIncludeOccupancyTaxes bool
 
 	rootCmd = &cobra.Command{
 		Use:   "airbnb-invoice-generator",
@@ -43,7 +45,7 @@ var (
 
 	csvCmd = &cobra.Command{
 		Use:          "csv",
-		Short:        "Batch generate invoice base on CSV extract",
+		Short:        "Batch generate invoices based on CSV extract",
 		SilenceUsage: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			config := viper.Get("config").(*model.Config)
@@ -86,6 +88,7 @@ var (
 					nightPrice := (entry.Amount + entry.ServiceFee - entry.CleaningFee) / float64(nbNights)
 					invoices = append(invoices, model.NewAirbnbInvoice(
 						invoiceNum,
+						"",
 						entry.Date.Time,
 						entry.Guest,
 						entry.ConfirmationCode,
@@ -97,7 +100,8 @@ var (
 						entry.EndDate.Time,
 						entry.ServiceFee,
 						cohostPayout,
-						csvIncludeServiceFees))
+						csvIncludeServiceFees,
+						false))
 					invoiceNum++
 				}
 			}
@@ -149,6 +153,7 @@ var (
 
 			invoice := model.NewAirbnbInvoice(
 				generateInvoiceNum,
+				generateInvoiceNumSuffix,
 				date,
 				generateGuest,
 				generateRef,
@@ -160,7 +165,8 @@ var (
 				dateEnd,
 				serviceFee,
 				generateCohostFee,
-				generateIncludeServiceFee)
+				generateIncludeServiceFee,
+				generateIncludeOccupancyTaxes)
 
 			return invoice.GeneratePDF(*config, ".")
 		},
@@ -214,6 +220,9 @@ func init() {
 		generateCmd.Flags().IntVarP(&generateInvoiceNum, FlagGenerateInvoiceNum, "i", 1, "Invoice number")
 		viper.BindPFlag(FlagGenerateInvoiceNum, csvCmd.Flags().Lookup(FlagGenerateInvoiceNum))
 
+		generateCmd.Flags().StringVar(&generateInvoiceNumSuffix, FlagGenerateInvoiceNumSuffix, "", "Invoice number suffix")
+		viper.BindPFlag(FlagGenerateInvoiceNumSuffix, csvCmd.Flags().Lookup(FlagGenerateInvoiceNumSuffix))
+
 		generateCmd.Flags().Float64VarP(&generateTotalNightsPrice, FlagGenerateTotalNightsPrice, "t", 0, "Total price for all the stay (cleaning fee not included)")
 		viper.BindPFlag(FlagGenerateTotalNightsPrice, csvCmd.Flags().Lookup(FlagGenerateTotalNightsPrice))
 
@@ -240,6 +249,9 @@ func init() {
 
 		generateCmd.Flags().Float64VarP(&generateCohostFee, FlagGenerateCohostFee, "f", 0, "Co-host fee")
 		viper.BindPFlag(FlagGenerateCohostFee, csvCmd.Flags().Lookup(FlagGenerateCohostFee))
+
+		generateCmd.Flags().BoolVar(&generateIncludeOccupancyTaxes, FlagGenerateIncludeOccupancyTaxes, false, "Include an entry for the occupancy taxes")
+		viper.BindPFlag(FlagGenerateIncludeOccupancyTaxes, csvCmd.Flags().Lookup(FlagGenerateIncludeOccupancyTaxes))
 	}
 
 	rootCmd.AddCommand(csvCmd)

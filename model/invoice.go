@@ -3,12 +3,14 @@ package model
 import (
 	"fmt"
 	"path"
+	"strings"
 	"time"
 )
 
 type Invoice struct {
 	Date           time.Time
 	Number         int
+	NumberSuffix   string
 	Guest          string
 	Reference      string
 	Currency       string
@@ -35,6 +37,7 @@ type InvoiceEntries []InvoiceEntry
 // NewAirbnbInvoice creates a new invoice with or without service fees (platform fees + cohost fees)
 func NewAirbnbInvoice(
 	invoiceNum int,
+	invoiceNumSuffix string,
 	date time.Time,
 	guest string,
 	ref string,
@@ -47,6 +50,7 @@ func NewAirbnbInvoice(
 	serviceFee float64,
 	cohostFee float64,
 	includeServiceFee bool,
+	includeOccupancyTaxes bool,
 ) Invoice {
 	stayDuration := dateEnd.Sub(dateBegin)
 	entries := []InvoiceEntry{}
@@ -78,8 +82,17 @@ func NewAirbnbInvoice(
 		})
 	}
 
+	if includeOccupancyTaxes {
+		entries = append(entries, InvoiceEntry{
+			Name:      "Taxe de séjour",
+			UnitPrice: occupancyTaxes,
+			Quantity:  1,
+		})
+	}
+
 	return Invoice{
 		Number:         invoiceNum,
+		NumberSuffix:   invoiceNumSuffix,
 		Date:           date,
 		Guest:          guest,
 		Reference:      ref,
@@ -90,10 +103,11 @@ func NewAirbnbInvoice(
 }
 
 func (i Invoice) GetNumber(prefix string) string {
-	return fmt.Sprintf("%s%s-%04d",
+	return fmt.Sprintf("%s%s-%04d%s",
 		prefix,
 		i.Date.Format("200601"),
 		i.Number,
+		i.NumberSuffix,
 	)
 }
 
@@ -102,7 +116,7 @@ func (i Invoice) GetDateAsString() string {
 }
 
 func (i Invoice) GeneratePDF(config Config, outputDir string) error {
-	filename := fmt.Sprintf("%s-%s.pdf", i.Date.Format("2006-01-02"), i.Reference)
+	filename := fmt.Sprintf("%s-%s.pdf", i.Date.Format("2006-01-02"), strings.ReplaceAll(i.Reference, "/", "-"))
 	return outputPDF(path.Join(outputDir, filename), config, i)
 }
 
