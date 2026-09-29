@@ -129,6 +129,18 @@ func outputPDF(filename string, cfg Config, invoice Invoice) error {
 	pdf.SetTextColor(colorContent.Get())
 	pdf.CellFormatTransparent(fromToBoxWidth, 3, tr(invoice.Guest), fpdf.BorderNone, fpdf.LnBelow, fpdf.AlignLeft)
 
+	// client address lines, keep only what fits in the box
+	maxClientAddressLines := 4
+	clientAddressLines := invoice.ClientAddress
+	if len(clientAddressLines) > maxClientAddressLines {
+		clientAddressLines = clientAddressLines[:maxClientAddressLines]
+	}
+	for _, line := range clientAddressLines {
+		pdf.Ln(0.5)
+		pdf.SetX(112)
+		pdf.CellFormatTransparent(fromToBoxWidth, 2.6, tr(line), fpdf.BorderNone, fpdf.LnBelow, fpdf.AlignLeft)
+	}
+
 	if invoice.Reference != "" {
 		pdf.Ln(1)
 		pdf.SetX(112)

@@ -8,10 +8,12 @@ import (
 )
 
 type Invoice struct {
-	Date           time.Time
-	Number         int
-	NumberSuffix   string
-	Guest          string
+	Date         time.Time
+	Number       int
+	NumberSuffix string
+	Guest        string
+	// ClientAddress holds optional free-form address lines displayed under the guest name
+	ClientAddress  []string
 	Reference      string
 	Currency       string
 	OccupancyTaxes float64

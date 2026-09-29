@@ -34,6 +34,7 @@ var (
 	generateDateEnd               string
 	generateCohostFee             float64
 	generateIncludeOccupancyTaxes bool
+	generateClientAddress         []string
 
 	rootCmd = &cobra.Command{
 		Use:   "airbnb-invoice-generator",
@@ -167,6 +168,7 @@ var (
 				generateCohostFee,
 				generateIncludeServiceFee,
 				generateIncludeOccupancyTaxes)
+			invoice.ClientAddress = generateClientAddress
 
 			return invoice.GeneratePDF(*config, ".")
 		},
@@ -252,6 +254,9 @@ func init() {
 
 		generateCmd.Flags().BoolVar(&generateIncludeOccupancyTaxes, FlagGenerateIncludeOccupancyTaxes, false, "Include an entry for the occupancy taxes")
 		viper.BindPFlag(FlagGenerateIncludeOccupancyTaxes, csvCmd.Flags().Lookup(FlagGenerateIncludeOccupancyTaxes))
+
+		generateCmd.Flags().StringArrayVar(&generateClientAddress, FlagGenerateClientAddress, nil, "Client address lines (can be used multiple times)")
+		viper.BindPFlag(FlagGenerateClientAddress, generateCmd.Flags().Lookup(FlagGenerateClientAddress))
 	}
 
 	rootCmd.AddCommand(csvCmd)

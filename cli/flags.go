@@ -22,4 +22,5 @@ const (
 	FlagGenerateDateEnd               = "date-end"
 	FlagGenerateCohostFee             = "cohost-fee"
 	FlagGenerateIncludeOccupancyTaxes = "include-occupancy-taxes"
+	FlagGenerateClientAddress         = "client-address"
 )
