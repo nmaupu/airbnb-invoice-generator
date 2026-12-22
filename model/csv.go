@@ -21,6 +21,7 @@ type CsvEntry struct {
 	ServiceFee       float64 `csv:"service_fee"`
 	FastPayFee       float64 `csv:"fast_pay_fee"`
 	CleaningFee      float64 `csv:"cleaning_fee"`
+	LinenFee         float64 `csv:"linen_fee"`
 	GrossEarnings    float64 `csv:"gross_earnings"`
 	OccupancyTaxes   float64 `csv:"occupancy_taxes"`
 	EarningsYear     int     `csv:"earnings_year"`

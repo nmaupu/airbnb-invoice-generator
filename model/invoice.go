@@ -46,6 +46,7 @@ func NewAirbnbInvoice(
 	currency string,
 	pricePerNight float64,
 	cleaningFee float64,
+	linenFee float64,
 	occupancyTaxes float64,
 	dateBegin time.Time,
 	dateEnd time.Time,
@@ -65,6 +66,13 @@ func NewAirbnbInvoice(
 		entries = append(entries, InvoiceEntry{
 			Name:      "Frais de ménage",
 			UnitPrice: cleaningFee,
+			Quantity:  1,
+		})
+	}
+	if linenFee != 0 {
+		entries = append(entries, InvoiceEntry{
+			Name:      "Frais linge",
+			UnitPrice: linenFee,
 			Quantity:  1,
 		})
 	}
