@@ -86,7 +86,8 @@ var (
 					}
 					stayDuration := entry.EndDate.Sub(entry.StartDate.Time)
 					nbNights := int(stayDuration.Hours() / 24)
-					nightPrice := (entry.Amount + entry.ServiceFee - entry.CleaningFee) / float64(nbNights)
+					// Cleaning and linen fees are already included in the reservation amount.
+					nightPrice := (entry.Amount + entry.ServiceFee - entry.CleaningFee - entry.LinenFee) / float64(nbNights)
 					invoices = append(invoices, model.NewAirbnbInvoice(
 						invoiceNum,
 						"",
@@ -96,6 +97,7 @@ var (
 						entry.Currency,
 						nightPrice,
 						entry.CleaningFee,
+						entry.LinenFee,
 						entry.OccupancyTaxes,
 						entry.StartDate.Time,
 						entry.EndDate.Time,
@@ -161,6 +163,7 @@ var (
 				"EUR",
 				generateTotalNightsPrice/float64(stayDuration),
 				generateCleaningFee,
+				0, // No linen fee for manually generated invoices.
 				generateOccupancyTaxes,
 				dateBegin,
 				dateEnd,
